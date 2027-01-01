@@ -24,7 +24,8 @@ EPG_URL = os.environ.get(
 )
 OUTPUT_PATH = os.environ.get("OUTPUT_PATH", "playlist.m3u")
 
-MULTICAST_RE = re.compile(r"(\d{1,3}(?:\.\d{1,3}){3}:\d+)")
+MULTICAST_RE = re.compile(r"(?:(?:rtp|udp)://|/(?:rtp|udp)/)(\d{1,3}(?:\.\d{1,3}){3}:\d+)")
+IP_PORT_RE = re.compile(r"(\d{1,3}(?:\.\d{1,3}){3}:\d+)")
 CHANNEL_NUM_RE = re.compile(r'channel-number="[^"]*"')
 
 
@@ -60,7 +61,11 @@ def parse_m3u(text: str):
             if not url:
                 continue
             m = MULTICAST_RE.search(url)
-            addr = m.group(1) if m else None
+            if m:
+                addr = m.group(1)
+            else:
+                matches = IP_PORT_RE.findall(url)
+                addr = matches[-1] if matches else None
             entries.append({"extinf": extinf, "url": url, "addr": addr})
         else:
             i += 1
