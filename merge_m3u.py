@@ -114,13 +114,12 @@ def main() -> int:
             entry_b = b_by_addr[addr]
             extinf = set_channel_number(entry_b["extinf"], channel_num)
             out_lines.append(extinf)
-            out_lines.append(entry_b["url"])
+            out_lines.append(entry_a["url"])
             matched += 1
         else:
             extinf = set_channel_number(entry_a["extinf"], channel_num)
-            url = f"rtp://{addr}" if addr else entry_a["url"]
             out_lines.append(extinf)
-            out_lines.append(url)
+            out_lines.append(entry_a["url"])
             name = entry_a["extinf"].split(",")[-1]
             unmatched.append(f"{name} ({addr or entry_a['url']})")
         channel_num += 1
